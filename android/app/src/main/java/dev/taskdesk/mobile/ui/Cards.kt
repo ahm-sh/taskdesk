@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -203,7 +204,7 @@ private fun PagedQuestions(card: ChatEvent, send: (String) -> Unit) {
     val st = states.getOrNull(at) ?: MultiAsk.PageState()
     val last = at == pages.size - 1
     val focus = remember { FocusRequester() }
-    fun update(f: (MultiAsk.PageState) -> MultiAsk.PageState) { states = states.mapIndexed { i, x -> if (i == at) f(x) else x } }
+    fun update(on: Int = at, f: (MultiAsk.PageState) -> MultiAsk.PageState) { states = states.mapIndexed { i, x -> if (i == on) f(x) else x } }
     fun next(skip: Boolean) {
         if (sent) return
         val nextStates = if (skip) states.mapIndexed { i, x -> if (i == at) MultiAsk.PageState(skipped = true) else x } else states
@@ -239,13 +240,18 @@ private fun PagedQuestions(card: ChatEvent, send: (String) -> Unit) {
     page.options.forEachIndexed { k, o -> row(k, o.label, o.description) }
     row(-1, tr("Other"), null)
     if (st.other != null) {
-        OutlinedTextField(
-            value = st.other,
-            onValueChange = { v -> update { it.copy(other = v, skipped = false) } },
-            placeholder = { Text(tr("Write your own answer")) },
-            maxLines = 6,
-            modifier = Modifier.fillMaxWidth().focusRequester(focus),
-        )
+        // One field per page, its writes bound to its own page: the keyboard commits its text once more when the field
+        // loses focus (Next), and that late write must not land on the next page as its Other.
+        val here = at
+        key(here) {
+            OutlinedTextField(
+                value = st.other,
+                onValueChange = { v -> update(here) { if (it.other == null && here != at) it else it.copy(other = v, skipped = false) } },
+                placeholder = { Text(tr("Write your own answer")) },
+                maxLines = 6,
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+            )
+        }
         LaunchedEffect(at) { runCatching { focus.requestFocus() } }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {

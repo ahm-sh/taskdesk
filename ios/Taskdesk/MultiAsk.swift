@@ -108,7 +108,10 @@ struct DockPages: View {
                 }
                 row(page, st, -1, label: tr("Other"), description: nil)
                 if st.other != nil {
-                    TextField(tr("Write your own answer"), text: Binding(get: { st.other ?? "" }, set: { v in update { $0.other = v } }), axis: .vertical)
+                    // Bound to this page's index, and one field per page: the keyboard commits its text once more when
+                    // the field loses focus (Next), and that late write must not land on the next page as its Other.
+                    TextField(tr("Write your own answer"), text: Binding(get: { states[safe: idx]?.other ?? "" }, set: { v in update(page: idx) { $0.other = v } }), axis: .vertical)
+                        .id(idx)
                         .lineLimit(1...6)
                         .focused($otherFocused)
                         .padding(.horizontal, 10).padding(.vertical, 8)
@@ -169,10 +172,13 @@ struct DockPages: View {
     }
 
     /// Changes the shown page's state (from the newest state: two quick taps in a row both count).
-    private func update(_ f: (inout AskPageState) -> Void) {
+    /// `page`: that page instead of the shown one (a text field's write that comes after the page changed).
+    private func update(page: Int? = nil, _ f: (inout AskPageState) -> Void) {
         let n = pages.count
         if states.count != n { states = Array(repeating: AskPageState(), count: n) }
-        let i = min(at, n - 1)
+        let i = min(page ?? at, n - 1)
+        // A late write of a field whose page no longer shows Other (or was skipped) changes nothing.
+        if page != nil, page != at, states[i].other == nil { return }
         f(&states[i])
     }
 

@@ -465,7 +465,9 @@ function DockPages({ ask, cmds, onRunCmd, onSend }: { ask: AskEv; cmds: number; 
     );
   };
   const otherBox = st.other !== null && (
+    // One field per page (key): a write that comes after the page changed (an IME commit on blur) stays on its page.
     <Textarea
+            key={at}
             ref={otherRef}
             rows={1}
             className="ask-other"
