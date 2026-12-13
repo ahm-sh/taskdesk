@@ -197,8 +197,15 @@ fun OpenAskCard(card: ChatEvent, a: CardActions) {
 private fun PagedQuestions(card: ChatEvent, send: (String) -> Unit) {
     val p = LocalPalette.current
     val pages = remember(card.id) { MultiAsk.pages(card) }
-    var at by rememberSaveable(card.id) { mutableStateOf(0) }
-    var states by remember(card.id) { mutableStateOf(List(pages.size) { MultiAsk.PageState() }) }
+    // Goes on where it was: the picks, Other texts and the page stay as a draft of this card (Drafts.cardPages).
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val kept = remember(card.id) { dev.taskdesk.mobile.Drafts.cardPages(ctx, card.id)?.takeIf { it.states.size == pages.size } }
+    var at by rememberSaveable(card.id) { mutableStateOf((kept?.at ?: 0).coerceIn(0, pages.size - 1)) }
+    var states by remember(card.id) { mutableStateOf(kept?.states ?: List(pages.size) { MultiAsk.PageState() }) }
+    LaunchedEffect(card.id, at, states) {
+        val touched = at > 0 || states.any { it.skipped || it.picked.isNotEmpty() || it.other != null }
+        dev.taskdesk.mobile.Drafts.setCardPages(ctx, card.id, if (touched) dev.taskdesk.mobile.Drafts.PagesDraft(at, states) else null)
+    }
     var sent by rememberSaveable(card.id) { mutableStateOf(false) }
     val page = pages[at.coerceIn(0, pages.size - 1)]
     val st = states.getOrNull(at) ?: MultiAsk.PageState()
@@ -436,7 +443,12 @@ private fun RecommendedTag(onDark: Boolean = false) {
 @Composable
 private fun CardForm(cardId: String, fields: List<dev.taskdesk.mobile.api.CardFieldItem>, send: (String) -> Unit) {
     val p = LocalPalette.current
-    var values by rememberSaveable(cardId) { mutableStateOf(fields.map { it.value.orEmpty() }) }
+    // What was typed stays as a draft of this card (Drafts.cardFields): leaving the task never loses it.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var values by rememberSaveable(cardId) {
+        mutableStateOf(dev.taskdesk.mobile.Drafts.cardFields(ctx, cardId)?.takeIf { it.size == fields.size } ?: fields.map { it.value.orEmpty() })
+    }
+    LaunchedEffect(cardId, values) { dev.taskdesk.mobile.Drafts.setCardFields(ctx, cardId, values.takeIf { v -> v.any { it.isNotBlank() } }) }
     val ready = values.any { it.isNotBlank() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         fields.forEachIndexed { i, f ->
