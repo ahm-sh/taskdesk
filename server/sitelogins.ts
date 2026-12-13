@@ -992,7 +992,7 @@ export function requestLogin(input: { person: string; taskId: string; taskTitle:
   return { grant: g, joined: false };
 }
 
-// ---------- keys (Settings › Secrets, server/secrets.ts) ----------
+// ---------- keys (Settings › Keys, server/secrets.ts) ----------
 
 /** The label a key's request shows where a login shows its site (phones, the computer's dialog). */
 export const keySite = (name: string) => `${name} (key)`;

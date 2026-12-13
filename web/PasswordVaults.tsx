@@ -14,7 +14,6 @@ import { Textarea } from "./components/ui/textarea.tsx";
 import { Checkbox } from "./components/ui/checkbox.tsx";
 import { Label } from "./components/ui/label.tsx";
 import { SITE_LOGINS_EVENT } from "./Mac.tsx";
-import { SecretLink } from "./secretlink.tsx";
 import { PW_APPS, PwAppLogo, type PwApp } from "./pwapps.tsx";
 import { isTyping, inOverlay } from "./typing.ts";
 import { t, uiLocale, useT, useTN } from "./i18n.ts";
@@ -90,10 +89,9 @@ export function OwnVaults({ flash }: { flash: (text: string) => void }) {
       </SetGroup>
     );
   if (!page.available) return null;
-  // Vaults that hold only keys for programs are Settings › Secrets' (docs/secrets.md), not website logins.
+  // Vaults that hold only keys for programs belong to the Keys tab (docs/secrets.md), not website logins.
   const keysOnly = (v: (typeof page.vaults)[number]) => (v.secrets ?? 0) > 0 && !v.logins && !v.cards && !v.notes && !v.passkeys;
   const vaults = page.vaults.filter((v) => !keysOnly(v));
-  const keys = page.vaults.filter(keysOnly).reduce((n, v) => n + (v.secrets ?? 0), 0);
   // A device holds the keys of the vaults that ask you or never fill: the phone, this computer, or both.
   const devices = page.phone || !!page.computers?.length;
   return (
@@ -136,11 +134,6 @@ export function OwnVaults({ flash }: { flash: (text: string) => void }) {
         ))}
         {creating && <NewVault phone={devices} onDone={(slug) => (setCreating(false), slug && (load(), setOpen(slug)))} flash={flash} />}
         {importing && vaults.length > 0 && <ImportFile page={page} onClose={() => setImporting(false)} flash={flash} reload={load} />}
-        {keys > 0 && (
-          <SetRow label={tr("Keys for agents and programs")} sub={tr("{n} keys, on Settings › Secrets", { n: keys })}>
-            <SecretLink label={tr("Open Secrets")} />
-          </SetRow>
-        )}
       </SetGroup>
       <Devices page={page} flash={flash} reload={load} />
       {page.connected.some((c) => c.tier === "free") && vaults.length > 0 && <CopyConnected page={page} flash={flash} reload={load} />}
