@@ -25,6 +25,7 @@ enum CardDrafts {
     private static let prefix = "carddraft."
     private static let keep: TimeInterval = 30 * 24 * 3600
     private struct Saved<T: Codable>: Codable { var t: Double; var v: T }
+    private struct Stamp: Decodable { var t: Double }
 
     static func load<T: Codable>(_ id: String, _ part: String, as: T.Type) -> T? {
         guard let data = UserDefaults.standard.data(forKey: prefix + id + "." + part) else { return nil }
@@ -35,7 +36,6 @@ enum CardDrafts {
     static func save<T: Codable>(_ id: String, _ part: String, _ value: T?) {
         let d = UserDefaults.standard, key = prefix + id + "." + part, now = Date().timeIntervalSince1970
         if let value, let data = try? JSONEncoder().encode(Saved(t: now, v: value)) { d.set(data, forKey: key) } else { d.removeObject(forKey: key) }
-        struct Stamp: Decodable { var t: Double }
         for (k, v) in d.dictionaryRepresentation() where k.hasPrefix(prefix) && k != key {
             let t = (v as? Data).flatMap { try? JSONDecoder().decode(Stamp.self, from: $0) }?.t ?? 0
             if now - t > keep { d.removeObject(forKey: k) }
