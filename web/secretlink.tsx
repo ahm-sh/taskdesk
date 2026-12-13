@@ -11,7 +11,7 @@ export function openSecret(id?: string) {
   pending = !id ? null : id.includes("/") ? id : `taskdesk/${id}`;
   window.dispatchEvent(new CustomEvent(OPEN_SECRET, { detail: pending }));
 }
-/** Opens Settings › Passwords (Your devices: where the phone app or this computer is set up). */
+/** Opens Settings › Passwords and keys (Your devices: where the phone app or this computer is set up). */
 export const OPEN_PASSWORDS = "td:open-passwords";
 export const openPasswords = () => window.dispatchEvent(new CustomEvent(OPEN_PASSWORDS));
 

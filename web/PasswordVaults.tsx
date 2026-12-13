@@ -1,4 +1,4 @@
-// Settings › Passwords, the top half: Taskdesk's own vaults (server/pwstore.ts, docs/passwords.md). Each vault has a
+// Settings › Passwords and keys, the top half: Taskdesk's own vaults (server/pwstore.ts, docs/passwords.md). Each vault has a
 // level (fills at once / asks you on your phone / never for agents), its items (logins, cards, notes), an import from
 // any common password manager's export file, and copying a connected vault in (once or kept in sync).
 // Keys on this page: N new vault, I import a file, C set up this computer (or give the linked phone its vaults, or
@@ -40,7 +40,7 @@ const base64Of = (f: File) =>
 
 const typing = (e: KeyboardEvent) => isTyping(e);
 
-/** ⌘K "New vault" / "Import passwords": opens Settings › Passwords and starts that action there. The page may mount
+/** ⌘K "New vault" / "Import passwords": opens Settings › Passwords and keys and starts that action there. The page may mount
  *  only after the call, so the wish waits here until it does. */
 const VAULT_ACTION = "taskdesk:vault-action";
 let pendingAction: "new" | "import" | "computer" | null = null;

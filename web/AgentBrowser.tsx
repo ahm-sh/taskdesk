@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { api, type SensitiveSites } from "./api.ts";
 import { useT } from "./i18n.ts";
+import { amAdmin } from "./team.ts";
 import { SetGroup, SetRow, SetTitle } from "./Settings.tsx";
 import { Input } from "./components/ui/input.tsx";
 import { Button, Notice, Select } from "./ui.tsx";
@@ -29,11 +30,17 @@ export function AgentBrowserPage({ flash, onOpenLive }: { flash: (text: string) 
 
   const load = () => {
     setError("");
-    api.browserRoutes().then(setRoutes, (e: Error) => setError(e.message));
+    api.browserRoutes().then((r) => {
+      setRoutes(r);
+      // The exit a new site goes to: careful where the server has it, else its first exit.
+      setNewExit((x) => (r.exits.includes(x) ? x : r.exits.includes("careful") ? "careful" : r.exits[0] ?? ""));
+    }, (e: Error) => setError(e.message));
     api.sensitiveSites().then(setSensitive, () => setSensitive({ sites: [], canEditSites: false }));
   };
   useEffect(load, []);
 
+  // The routes hold for everyone on the server: an admin changes them here (agents still move a site that hits a check).
+  const admin = amAdmin();
   const exitName = (exit: string) =>
     exit === "careful" ? tr("Careful: home internet address, paced like a person") : exit === "default" ? tr("Default") : exit;
   const exitOptions = (routes?.exits ?? []).map((x) => ({ value: x, label: exitName(x) }));
@@ -101,18 +108,23 @@ export function AgentBrowserPage({ flash, onOpenLive }: { flash: (text: string) 
 
       <SetGroup
         title={tr("Network exit per site")}
+        foot={admin ? undefined : tr("Only an admin changes this list.")}
         tip={tr("A site with a hard bot check (Cloudflare and similar) works better through the careful exit. Agents may move a site there themselves when they hit a check.")}
       >
         <SetRow label={tr("All other sites")} status={routes ? defaultText : tr("Loading…")} />
         {moved.map(([site, exit]) => (
-          <SetRow key={site} label={site}>
-            <Select value={exit} options={exitOptions.some((o) => o.value === exit) ? exitOptions : [...exitOptions, { value: exit, label: exit }]} onChange={(x) => void route(site, x)} ariaLabel={tr("Exit for {site}", { site })} disabled={busy === site} />
-            <Button variant="outline" size="sm" disabled={busy === site} onClick={() => void route(site, "default")} tip={tr("Back to the default exit")}>
-              {tr("Remove")}
-            </Button>
+          <SetRow key={site} label={site} status={admin ? undefined : exitName(exit)}>
+            {admin && (
+              <>
+                <Select value={exit} options={exitOptions.some((o) => o.value === exit) ? exitOptions : [...exitOptions, { value: exit, label: exit }]} onChange={(x) => void route(site, x)} ariaLabel={tr("Exit for {site}", { site })} disabled={busy === site} />
+                <Button variant="outline" size="sm" disabled={busy === site} onClick={() => void route(site, "default")} tip={tr("Back to the default exit")}>
+                  {tr("Remove")}
+                </Button>
+              </>
+            )}
           </SetRow>
         ))}
-        {routes && routes.exits.length > 0 && (
+        {admin && routes && routes.exits.length > 0 && newExit && (
           <SetRow label={tr("Add a site")}>
             <Input value={newSite} onChange={(e) => setNewSite(e.target.value)} onKeyDown={(e) => e.key === "Enter" && void addRoute()} placeholder="example.com" aria-label={tr("Site address")} className="w-44" />
             {exitOptions.length > 1 && <Select value={newExit} options={exitOptions} onChange={setNewExit} ariaLabel={tr("Exit")} />}

@@ -862,7 +862,7 @@ const rawApi = {
   /** A free Bitwarden/Vaultwarden or KeePassXC vault: the credential's fields, made into the manager's token on the server. */
   siteLoginsAddFreeOther: (manager: 'bitwarden' | 'keepassxc', name: string, account: string, fields: Record<string, string>) => call<{ vault: { slug: string; name: string; tier: string; items: number | null } }>('POST', '/api/site-logins/vault', { name, account, tier: 'free', manager, fields }),
   siteLoginsRemove: (slug: string) => call<{ ok: boolean }>('POST', '/api/site-logins/remove', { slug }),
-  /** Taskdesk's own vaults (Settings › Passwords). */
+  /** Taskdesk's own vaults (Settings › Passwords and keys). */
   passwords: () => call<PwPage>('GET', '/api/passwords'),
   // Settings › Keys (server/routes/secrets.ts, docs/secrets.md): never a value but from reveal.
   secrets: () => call<SecretsPage>('GET', '/api/secrets'),

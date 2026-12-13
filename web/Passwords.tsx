@@ -1,4 +1,4 @@
-// Settings › Passwords (server): Taskdesk's own password manager first (server/pwstore.ts, docs/passwords.md: vaults
+// Settings › Passwords and keys (server): Taskdesk's own password manager first (server/pwstore.ts, docs/passwords.md: vaults
 // with a level each, items, import from every common password manager, copying a connected vault in), then the
 // connected password managers (docs/logins.md): 1Password, Bitwarden / Vaultwarden or a KeePass file
 // (server/pwmanagers.ts), the quickest of which is a free vault from a read-only credential typed into hidden fields

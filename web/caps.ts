@@ -69,7 +69,7 @@ export type Feature =
   | 'update' // ⇧U update now
   | 'incognito' // ⇧⌘U incognito tasks
   | 'logins' // ⇧L connector logins: multiplayer
-  | 'passwords' // Settings › Passwords (N, I): a server
+  | 'passwords' // Settings › Passwords and keys (N, I): a server
   | 'memory' // ⇧J Memory: on a phone, where desktop ⇧J opens the to-dos
   | 'mesh'; // Settings › Environments › Taskdesk network (C, P): the server runs it
 

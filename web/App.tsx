@@ -752,8 +752,10 @@ export function App() {
   };
   // Passwords is off until a vault exists, but its page is always listed on a server (passwordsEntry, "Off"), else the
   // first vault could never be made: whoever goes there (Settings, the setup checklist's "Open passwords", a link, ⌘K,
-  // an agent's "Settings › Passwords") turns it on instead of landing on General.
+  // an agent's "Settings › Passwords and keys") turns it on instead of landing on General.
   const pwEntry = passwordsEntry(server, passwordsOn);
+  /** Keys is a tab of Passwords and keys only while Passwords is on; else its own page. */
+  const keysTab = !!pwEntry && passwordsOn;
   // The Inbox and the messengers are the same: a module that is off has no page in the lists, so whoever goes there (a
   // link, the setup list, ⌘K, a key, an agent's "Settings › WhatsApp") turns it on: an off module is never a dead end.
   const routeSection = route.page === "settings" ? route.section : null;
@@ -880,7 +882,7 @@ export function App() {
     window.addEventListener(OPEN_SECRET, on);
     return () => window.removeEventListener(OPEN_SECRET, on);
   }, []);
-  // Connectors' “Set up a device” (no device for “Asks you”) opens Settings › Passwords.
+  // Connectors' “Set up a device” (no device for “Asks you”) opens Settings › Passwords and keys.
   useEffect(() => {
     const on = () => setSettings("passwords");
     window.addEventListener(OPEN_PASSWORDS, on);
@@ -4291,21 +4293,21 @@ export function App() {
               id: "vault-new",
               label: tr("New vault"),
               group: "Taskdesk",
-              hint: tr("A vault of your own on this server (Settings › Passwords, N there)"),
+              hint: tr("A vault of your own on this server (Settings › Passwords and keys, N there)"),
               run: () => (setSettings("passwords"), vaultAction("new")),
             },
             {
               id: "vault-import",
               label: tr("Import passwords"),
               group: "Taskdesk",
-              hint: tr("An export file of another password manager (Settings › Passwords, I there)"),
+              hint: tr("An export file of another password manager (Settings › Passwords and keys, I there)"),
               run: () => (setSettings("passwords"), vaultAction("import")),
             },
             {
               id: "vault-computer",
               label: tr("Set up this computer for passwords"),
               group: "Taskdesk",
-              hint: tr("Its own key for your vaults, approves with Touch ID; linked with your phone, both show the same vaults (Settings › Passwords, C there)"),
+              hint: tr("Its own key for your vaults, approves with Touch ID; linked with your phone, both show the same vaults (Settings › Passwords and keys, C there)"),
               run: () => (setSettings("passwords"), vaultAction("computer")),
             },
           ]
@@ -4763,7 +4765,7 @@ export function App() {
         group: "AI",
         keys: undefined,
         when: true,
-        hint: tr("claude.ai › Settings › Usage and costs: extra usage and limit resets"),
+        hint: tr("claude.ai › Settings › Usage: extra usage and limit resets"),
         run: () => void window.open("https://claude.ai/settings/usage", "_blank", "noreferrer"),
       },
       {
@@ -5703,7 +5705,8 @@ export function App() {
     ...(pwEntry
       ? [{ id: "passwords" as const, label: tr("Passwords and keys"), group: "Access", keys: "G P", ...pwEntry, ...(accessNeeds.secrets ? { state: tr("{n} need you", { n: accessNeeds.secrets }), warn: true } : {}) }]
       : []),
-    { id: "secrets" as const, label: tr("Keys##api keys"), group: "Access", keys: "G K", ...(pwEntry ? { parent: "passwords" as const, tab: true } : { state: accessNeeds.secrets ? tr("{n} need you", { n: accessNeeds.secrets }) : undefined, warn: accessNeeds.secrets > 0 }) },
+    // Passwords off: Keys keeps its own row, so finding your keys never turns the Passwords module back on.
+    { id: "secrets" as const, label: tr("Keys##api keys"), group: "Access", keys: "G K", ...(keysTab ? { parent: "passwords" as const, tab: true } : { state: accessNeeds.secrets ? tr("{n} need you", { n: accessNeeds.secrets }) : undefined, warn: accessNeeds.secrets > 0 }) },
     { id: "webhooks" as const, label: tr("Webhooks"), group: "Access" },
     // The browser agents use: on a server its live view, network exits and sites signed out after each task; on a computer the Taskdesk Chrome profile.
     ...(has("browser", caps) ? [{ id: "browser" as const, label: tr("Agent browser"), group: "Access", keys: server ? undefined : "⇧B" }] : []),
@@ -5757,7 +5760,7 @@ export function App() {
       />
     </div>
   );
-  const passwordTabs = pwEntry && (
+  const passwordTabs = keysTab && (
     <div className="usage-tabs">
       <Segmented
         label={tr("Passwords and keys")}
@@ -6046,7 +6049,7 @@ export function App() {
             {care && (
               <>
                 <SetGroup title={tr("Automatic repairs")} tip={tr("Taskdesk finds what fails, repairs it and reports problems in Taskdesk itself; all your devices")}>
-                  <SetSwitch label={tr("Nightly check-up")} tip={tr("Every night at 03:30: updates, the day's failures, upstream reports and the retro (one card in the morning)")} on={care.nightly.on} disabled={!care.nightly.available} onChange={(on) => changeCare({ nightly: on }, on ? tr("Nightly care is on.") : tr("Nightly care is off."))} />
+                  <SetSwitch label={tr("Nightly check-up")} tip={tr("Every night at 03:30: updates, the day's failures, upstream reports and the retro (one card in the morning)")} on={care.nightly.on} disabled={!care.nightly.available} onChange={(on) => changeCare({ nightly: on }, on ? tr("Nightly check-up is on.") : tr("Nightly check-up is off."))} />
                   <SetRow label={tr("Last check-up")} tip={care.nightly.summary ? nightlyLine(care.nightly) : undefined}>
                     <span className="muted nightly-line">{care.nightly.summary ? nightlyLine(care.nightly).split(": ")[0] : nightlyLine(care.nightly)}</span>
                     {care.nightly.taskId && (

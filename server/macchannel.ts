@@ -1052,7 +1052,7 @@ export type PairedMacStatus = PairedMac & {
   info: MacInfo | null;
 };
 
-/** Every paired computer of `person` with what Settings › Passwords › Your devices needs: its name, platform, whether it
+/** Every paired computer of `person` with what Settings › Passwords and keys › Your devices needs: its name, platform, whether it
  *  is connected and its caps (which can make a logins key, which can bind it). */
 export function pairedComputers(person: string | null): { id: string; name: string; platform: ComputerPlatform; online: boolean; primary: boolean; caps: string[] }[] {
   const d = load();

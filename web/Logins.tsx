@@ -1,5 +1,5 @@
 // ⇧L (multiplayer): Connectors, my logins on the server, from any device, listed by state (Direction 1 of
-// Settings › Passwords and Secrets): what needs me on top, then every connector that works, by name; each row names its
+// Settings › Passwords and keys and Secrets): what needs me on top, then every connector that works, by name; each row names its
 // access (a sign-in, or the key it uses as a link to Settings › Keys with that key's level) and its level, the same
 // three as passwords and secrets (Fills at once, Asks you, Never for agents; server/logins.ts `levelOf` says which it can
 // have). A Google or Microsoft account whose sign-in stays on the phone is a connector like the others at "Asks you"
@@ -621,9 +621,9 @@ export function Logins({
             />
             <span className="muted small logins-levelwhy">
               {tr(levelOff(c, LEVELS.map((l) => l.value).find((l) => !levelsOf(c).includes(l)) ?? 'never'))}
-              {/* No device for “Asks you” (server/connseal.ts): set one up on Settings › Passwords. */}
+              {/* No device for “Asks you” (server/connseal.ts): set one up on Settings › Passwords and keys. */}
               {c.levelWhy && (
-                <Button variant="ghost" size="sm" className="secret-link" onClick={openPasswords} tip={tr('Settings › Passwords › Your devices')}>
+                <Button variant="ghost" size="sm" className="secret-link" onClick={openPasswords} tip={tr('Settings › Passwords and keys › Your devices')}>
                   {tr('Set up a device')} ›
                 </Button>
               )}

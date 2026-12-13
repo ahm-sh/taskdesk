@@ -33,7 +33,7 @@ import { type Cred, type Grant, approve, deny, end, fail, getGrant, grantsOf, ki
 import { type LoginGrant, boxFor, computersOf, endLogin, getLoginGrant, loginGrantsOf, onLoginGrantChange, phoneKeyOf, requestSecret, takeSecretValues, vaultsOf } from './sitelogins.ts';
 
 /** Why "Asks you" is not offered to a person without a device (the level form, the level route). */
-export const NO_DEVICE = '“Asks you” keeps the sign-in sealed to your devices: set up the phone app or this computer first (Settings › Passwords › Your devices).';
+export const NO_DEVICE = '“Asks you” keeps the sign-in sealed to your devices: set up the phone app or this computer first (Settings › Passwords and keys › Your devices).';
 /** A sealed sign-in no linked device opens any more. */
 export const LOCKED = 'Sign in again: its sign-in was sealed to devices that are no longer linked';
 /** The task id of an unseal request (the person's own, from Taskdesk › Connectors). */

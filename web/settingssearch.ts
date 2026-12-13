@@ -212,7 +212,7 @@ export const SETTINGS_INDEX: SettingsEntry[] = [
   { section: "passwords", label: "More", group: "Website logins", words: "more options", only: ["server"] }, // i18n-ignore
   { section: "passwords", label: "Sites with “Sign in with Google”", group: "More", words: "google sign in sso microsoft apple", only: ["server"] }, // i18n-ignore
   // Secrets (every mode)
-  { section: "secrets", label: "New secret", words: "add key token api key store save new", find: "New secret" }, // i18n-ignore
+  { section: "secrets", label: "New key", words: "add key token api key store save new secret", find: "New key" }, // i18n-ignore
   { section: "secrets", label: "Needs you", group: "Keys##api keys", words: "missing key failed check broken no value", find: "Needs you" }, // i18n-ignore
   { section: "secrets", label: "Level", group: "Keys##api keys", words: "fills at once asks you never for agents approval protect", find: "Level" }, // i18n-ignore
   { section: "secrets", label: "Used by", group: "Keys##api keys", words: "connector provider model voice messenger which uses", find: "Used by" }, // i18n-ignore

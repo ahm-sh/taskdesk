@@ -1,6 +1,6 @@
 # Secrets
 
-Settings › Keys holds what programs and agents use: API keys, tokens, OAuth client ids and secrets, model-provider keys, messenger bot tokens and mail app passwords. Settings › Passwords holds what a person types into websites. Both live in the same vaults of Taskdesk's own password manager ([passwords.md](passwords.md)), on the person's own server or computer. Nothing goes through a central Taskdesk service.
+Settings › Keys holds what programs and agents use: API keys, tokens, OAuth client ids and secrets, model-provider keys, messenger bot tokens and mail app passwords. Settings › Passwords and keys holds what a person types into websites. Both live in the same vaults of Taskdesk's own password manager ([passwords.md](passwords.md)), on the person's own server or computer. Nothing goes through a central Taskdesk service.
 
 ## What a secret is
 
@@ -14,7 +14,7 @@ Secrets go into the person's vaults named after their level:
 | Asks you | Keys (asks you) | a task, after the person approves on their phone or computer (Face ID, Touch ID); per task, until it ends |
 | Never for agents | Keys (never for agents) | only the person, on their phone or computer |
 
-The levels are the same as for passwords. A secret moves to "Asks you" or "Never" only once the person has a device (the phone app or this computer, Settings › Passwords › Your devices): only those can open such a vault. It comes back to "Fills at once" from there. Taskdesk itself (model providers, voice, messengers) uses only "Fills at once" keys; the Secrets page says so on a key it uses at another level.
+The levels are the same as for passwords. A secret moves to "Asks you" or "Never" only once the person has a device (the phone app or this computer, Settings › Passwords and keys › Your devices): only those can open such a vault. It comes back to "Fills at once" from there. Taskdesk itself (model providers, voice, messengers) uses only "Fills at once" keys; the Secrets page says so on a key it uses at another level.
 
 A connector at "Asks you" takes its own keys along (a key a connector at "Fills at once" uses too stays where it is), and its sign-in is kept in the same vault as an item of the service `taskdesk-connector` (`server/connseal.ts`): no program or agent reads, lists, sets or deletes those, and Settings › Keys does not list them. Taking the connector back to "Fills at once" brings its keys back too, after the approval on a device (kit/docs/connectors.md "Levels").
 

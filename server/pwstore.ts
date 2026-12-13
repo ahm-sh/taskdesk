@@ -15,7 +15,7 @@
 //   never     the token is only sealed to the devices for "keep": agents can never use it; only the person's own
 //             devices read it.
 //
-// Each device is a key holder of its own: a phone alone, a computer alone (Settings › Passwords › This computer), or
+// Each device is a key holder of its own: a phone alone, a computer alone (Settings › Passwords and keys › This computer), or
 // both. Linking them (the pairing) gives each device the other's vaults: the phone seals its copies to the computer
 // (setMacKey + `setKeepMac`), the computer seals its copies to the phone (`macShareNeeds` + `setKeepPhone`).
 //
@@ -125,7 +125,7 @@ const MAX_ITEMS = 20_000;
 
 // ---------- devices ----------
 
-const NO_DEVICE = 'A vault that needs your approval opens on your devices: set up the phone app (Settings › Protected › Website logins) or this computer (Settings › Passwords › This computer) first.';
+const NO_DEVICE = 'A vault that needs your approval opens on your devices: set up the phone app (Settings › Protected › Website logins) or this computer (Settings › Passwords and keys › This computer) first.';
 /** The computer the phone's linking is about (its last pairing), once it is set up (by itself or added by the phone). */
 const computerKey = (person: string) => {
   const m = macKeyOf(person);
@@ -1134,21 +1134,21 @@ export function agentChange(person: string, a: { op?: string; vault?: string; it
   const it = v.items.find((i) => i.id === a.item_id && !i.archivedAt);
   if (!it) throw new Error('No such item in that vault (item_id from login_list).');
   if (it.kind === 'secret') throw new Error(`"${it.title}" is a secret: use \`taskdesk secret set|rm ${it.secret?.name ?? ''}\`, or the person changes it in Settings › Keys.`);
-  if (it.kind !== 'login' && a.op !== 'delete') throw new Error(`"${it.title}" is a ${it.kind}, not a login: only the person changes it (Settings › Passwords).`);
+  if (it.kind !== 'login' && a.op !== 'delete') throw new Error(`"${it.title}" is a ${it.kind}, not a login: only the person changes it (Settings › Passwords and keys).`);
   if (a.op === 'edit') {
     // Where a login is filled and what it is called stay the person's: an agent that moves "Bank" to another site
     // could then fill the password there. And an agent never empties a field (the history would be all that is left).
-    if (input.urls !== undefined || input.title !== undefined) throw new Error(`Only the person changes the website or the title of a saved login (Settings › Passwords). Create a new login for another site.`);
+    if (input.urls !== undefined || input.title !== undefined) throw new Error(`Only the person changes the website or the title of a saved login (Settings › Passwords and keys). Create a new login for another site.`);
     const empty = (['username', 'password', 'otp', 'notes'] as const).filter((k) => input[k] === '');
-    if (empty.length) throw new Error(`Only the person empties a field (${empty.join(', ')}) in Settings › Passwords.`);
+    if (empty.length) throw new Error(`Only the person empties a field (${empty.join(', ')}) in Settings › Passwords and keys.`);
     putItem(person, v.slug, { id: it.id, ...input, agent: true });
     const what = Object.entries(input).filter(([, x]) => x !== undefined).map(([k]) => (k === 'urls' ? 'url' : k));
     return { item: it.id, text: `Changed ${what.join(', ') || 'nothing'} of "${it.title}" in ${v.name}${generated ? ' (a new strong password)' : ''}. The old values stay in its history.`, line: `Changed ${what.join(', ')} of the login "${it.title}" in ${v.name}` };
   }
   if (a.op === 'delete') {
-    if (a.archive === false) throw new Error(`Only the person deletes an item for good (Settings › Passwords). Without archive: false it goes to the archive.`);
+    if (a.archive === false) throw new Error(`Only the person deletes an item for good (Settings › Passwords and keys). Without archive: false it goes to the archive.`);
     deleteItem(person, v.slug, it.id, true);
-    return { item: it.id, text: `"${it.title}" is in the archive of ${v.name} now (restorable in Settings › Passwords).`, line: `Moved the login "${it.title}" of ${v.name} to the archive` };
+    return { item: it.id, text: `"${it.title}" is in the archive of ${v.name} now (restorable in Settings › Passwords and keys).`, line: `Moved the login "${it.title}" of ${v.name} to the archive` };
   }
   if (a.op === 'move') {
     const to = mustRead(person, a.to);

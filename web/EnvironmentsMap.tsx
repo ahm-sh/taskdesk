@@ -27,11 +27,12 @@ export function EnvironmentsPage({ flash }: { flash: (text: string) => void }) {
   const [adding, setAdding] = useState(false);
   const pick = (v: View) => {
     setView(v);
+    setAdding(false);
     localStorage.setItem(VIEW_KEY, v);
   };
   const add = () => {
     pick("list");
-    setAdding(true);
+    setAdding(true); // after pick: pick resets it
   };
   const switcher = (
     <Segmented
@@ -92,6 +93,8 @@ export function EnvironmentsMap({ flash }: { flash: (text: string) => void }) {
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
+  useEffect(() => setConfirmRemove(null), [sel]);
 
   // Fresh states every 30 s while the map is open: a machine that goes away turns its line to dashed.
   useEffect(() => {
@@ -104,7 +107,16 @@ export function EnvironmentsMap({ flash }: { flash: (text: string) => void }) {
     if (!el) return;
     const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
     ro.observe(el);
-    return () => ro.disconnect();
+    // Ctrl/⌘ + wheel (a trackpad pinch) zooms the map, not the page: React's wheel listener is passive, so a native one.
+    const wheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      moved.current = true;
+      const r = el.getBoundingClientRect();
+      setV((cur) => zoomAt(cur, e.deltaY < 0 ? 1.1 : 1 / 1.1, { x: e.clientX - r.left, y: e.clientY - r.top }));
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => (ro.disconnect(), el.removeEventListener("wheel", wheel));
   }, []);
 
   const route = routeOf(location.hostname);
@@ -112,7 +124,7 @@ export function EnvironmentsMap({ flash }: { flash: (text: string) => void }) {
     () =>
       buildGraph(
         (places ?? []).map((p) => ({ ...p, name: serverText(p.name) })),
-        { name: tr("This device"), icon: onPhone ? "phone" : inElectron ? "laptop" : "globe", route: tr(route === "local" ? "Same device" : route === "tailscale" ? "Tailscale" : "Internet") },
+        { name: tr("This device"), icon: onPhone ? "phone" : inElectron ? "laptop" : "globe", route: tr(route === "local" ? (inElectron && isServerMode() ? "Taskdesk network" : "Same device") : route === "tailscale" ? "Tailscale" : "Internet") },
         tr(hubLabel()),
       ),
     [places, route, tr],
@@ -195,7 +207,7 @@ export function EnvironmentsMap({ flash }: { flash: (text: string) => void }) {
       </div>
       <div
         ref={viewRef}
-        className={`envmap-view ${drag.current ? "grabbing" : ""}`}
+        className={`envmap-view ${dir} ${drag.current ? "grabbing" : ""}`}
         style={{ height: canvasH }}
         role="group"
         aria-label={tr("Map of the environments")}
@@ -204,13 +216,6 @@ export function EnvironmentsMap({ flash }: { flash: (text: string) => void }) {
         onPointerMove={move}
         onPointerUp={() => (drag.current = null)}
         onPointerCancel={() => (drag.current = null)}
-        onWheel={(e) => {
-          if (!e.ctrlKey && !e.metaKey) return;
-          e.preventDefault();
-          moved.current = true;
-          const r = e.currentTarget.getBoundingClientRect();
-          setV((cur) => zoomAt(cur, e.deltaY < 0 ? 1.1 : 1 / 1.1, { x: e.clientX - r.left, y: e.clientY - r.top }));
-        }}
       >
         {places === null ? (
           <SkeletonRows rows={2} label={tr("Checking the environments…")} className="set-skel" />
@@ -308,14 +313,14 @@ export function EnvironmentsMap({ flash }: { flash: (text: string) => void }) {
               {node.place && <span className="envmap-detail-sub">{placeSub(node.place as Place)}</span>}
             </span>
             <span className="mrow-fill" />
-            {admin && node.place && !node.isDefault && (
+            {admin && node.place && !node.isDefault && !node.place.mac && (
               <Button size="sm" onClick={() => makeDefault(node.place as Place)}>
                 {tr("Use for new tasks")}
               </Button>
             )}
-            {admin && node.place && node.kind === "env" && !node.place.mac && (
-              <Button size="sm" variant="ghost" onClick={() => remove(node.place as Place)}>
-                {tr("Remove")}
+            {admin && node.place && node.kind === "env" && !node.place.mac && node.tasks === 0 && (
+              <Button size="sm" variant={confirmRemove === node.id ? "danger" : "ghost"} onClick={() => (confirmRemove === node.id ? remove(node.place as Place) : setConfirmRemove(node.id))}>
+                {confirmRemove === node.id ? tr("Click again to remove") : tr("Remove")}
               </Button>
             )}
           </>

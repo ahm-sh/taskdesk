@@ -14,6 +14,8 @@
   background-image: radial-gradient(circle, color-mix(in srgb, var(--ink-faint) 45%, transparent) 1px, transparent 1.2px); background-size: 22px 22px; }
 .envmap-view:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
 .envmap-view.grabbing { cursor: grabbing; }
+/* A phone scrolls the page over the stacked map; dragging sideways still pans it. */
+.envmap-view.col { touch-action: pan-y; }
 .envmap-view .set-skel { padding: 20px; }
 .envmap-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .envmap-lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }

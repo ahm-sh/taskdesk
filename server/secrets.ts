@@ -130,7 +130,7 @@ export function setSecretLevel(person: string, name: string, service: string, le
   if (!f) throw new Error('No such secret.');
   if (f.vault.level === level) return f;
   if (f.vault.level !== 'free') throw new Error(`${name} is in ${f.vault.name}, which only your phone or computer opens: change its level there, or replace the value at the new level.`);
-  if (level !== 'free' && !hasDevice(person)) throw new Error('A key that asks you, or never goes to agents, opens on your devices: set up the phone app or this computer first (Settings › Passwords › Your devices).');
+  if (level !== 'free' && !hasDevice(person)) throw new Error('A key that asks you, or never goes to agents, opens on your devices: set up the phone app or this computer first (Settings › Passwords and keys › Your devices).');
   const to = secretsVault(person, level as Level);
   const item = moveItem(person, f.vault.slug, f.item.id, to.slug);
   if (level !== 'free') oldCopyChanged(person, service, name, level as string);

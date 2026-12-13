@@ -580,9 +580,9 @@ export async function vaultRoute(ctx: Ctx, req: http.IncomingMessage, res: http.
         }
         return json(res, 200, { vault: vaultInfo(setPhoneToken(person, { name: body.name, account: body.account, sealed: body.sealed })) });
       }
-      // A Taskdesk vault goes with the vault itself (Settings › Passwords), never as a website-logins entry.
+      // A Taskdesk vault goes with the vault itself (Settings › Passwords and keys), never as a website-logins entry.
       if (parts.length === 4 && parts[3] === 'remove') {
-        if (isOwnVault(person, body.vault)) return json(res, 400, { error: 'Delete this vault in Settings › Passwords.' });
+        if (isOwnVault(person, body.vault)) return json(res, 400, { error: 'Delete this vault in Settings › Passwords and keys.' });
         const ok = removeVault(person, body.vault);
         // The computer forgets its token for it too (now, or when it connects next).
         if (ok && typeof body.vault === 'string') forgetOnMac(person, [body.vault]);

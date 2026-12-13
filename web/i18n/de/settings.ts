@@ -217,7 +217,7 @@ export const DE_SETTINGS: Record<string, string> = {
   "Tools › Export vault.": "Tools › Export vault.",
   "File format .json, not the encrypted one (CSV also works). Export and save.": "Dateiformat .json, nicht das verschlüsselte (CSV geht auch). Exportieren und speichern.",
   "In Chrome open Google Password Manager: chrome://password-manager.": "Öffne in Chrome den Google Passwortmanager: chrome://password-manager.",
-  "Settings › Export passwords.": "Einstellungen › Passwörter exportieren.",
+  "Settings › Export passwords.": "Einstellungen › Passwörter und Schlüssel exportieren.",
   "Download the file.": "Lade die Datei herunter.",
   "In Edge open Settings › Passwords: edge://wallet/passwords.": "Öffne in Edge Einstellungen › Kennwörter: edge://wallet/passwords.",
   "The ⋯ menu › Export passwords.": "Das ⋯-Menü › Passwörter exportieren.",
@@ -563,7 +563,7 @@ export const DE_SETTINGS: Record<string, string> = {
   "Extra usage: {used} used": "Zusatznutzung: {used} genutzt",
   "Get more usage…": "Mehr Nutzung holen…",
   "Get more Claude usage…": "Mehr Claude-Nutzung holen…",
-  "claude.ai › Settings › Usage and costs: extra usage and limit resets": "claude.ai › Einstellungen › Nutzung und Kosten: Zusatznutzung und Limit-Resets",
+  "claude.ai › Settings › Usage: extra usage and limit resets": "claude.ai › Einstellungen › Nutzung: Zusatznutzung und Limit-Resets",
   "Get more usage… ({extra})": "Mehr Nutzung holen… ({extra})",
 
   // The add-provider wizard (web/ProviderWizard.tsx, web/providerwizard.ts)
