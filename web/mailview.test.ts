@@ -9,6 +9,19 @@ test("parseAddrs keeps quoted commas and bare addresses", () => {
   ]);
 });
 
+test("parseAddrs reads a nickname in escaped quotes as part of the name", () => {
+  const bob = '"Robert \\"Bob\\" Smith" <bob@example.com>';
+  assert.deepEqual(parseAddrs(`${bob}, jane@example.com`), [
+    { name: 'Robert "Bob" Smith', email: "bob@example.com" },
+    { name: "", email: "jane@example.com" },
+  ]);
+  assert.deepEqual(parseAddrs('"ACME \\\\" <a@example.com>'), [{ name: "ACME \\", email: "a@example.com" }]);
+  // A backslash that escapes nothing stays.
+  assert.deepEqual(parseAddrs("CORP\\jane <jane@example.com>"), [{ name: "CORP\\jane", email: "jane@example.com" }]);
+  assert.equal(parseAddrs("Jane\\<jane@example.com>")[0].email, "jane@example.com");
+  assert.equal(replyRecipients(bob, "me@example.com", undefined, ["me@example.com"], false).to, '"Robert Bob Smith" <bob@example.com>');
+});
+
 test("recipientsLine: first names, me last, like Superhuman", () => {
   const to = '"Stecher, Stefanie - LBV-Unternehmensberatungsdienste" <s@example.com>, Reiner Oslislo <r@example.com>';
   assert.equal(recipientsLine(to, "Me Person <me@example.com>", ["me@example.com"], "Me"), "Stefanie, Reiner & Me");

@@ -27,6 +27,8 @@ const msg = (id, from, text, labels = ['INBOX'], extra = {}) => ({
 test('parseAddress and stripQuoted', () => {
   assert.deepEqual(s.parseAddress('"Jane Weber" <Jane@Example.com>'), { name: 'Jane Weber', email: 'jane@example.com' })
   assert.deepEqual(s.parseAddress('bob@example.com'), { name: 'bob@example.com', email: 'bob@example.com' })
+  assert.deepEqual(s.parseAddress('"Robert \\"Bob\\" Smith" <Bob@Example.com>'), { name: 'Robert "Bob" Smith', email: 'bob@example.com' })
+  assert.deepEqual(s.parseAddress('CORP\\jane <jane@example.com>'), { name: 'CORP\\jane', email: 'jane@example.com' })
   assert.equal(s.stripQuoted('Sounds good.\n\nOn Mon, 1 Dec 2026 at 10:00, Jane <j@example.com> wrote:\n> old'), 'Sounds good.')
   assert.equal(s.stripQuoted('Passt.\nAm 01.12.2026 um 10:00 schrieb Jane <j@example.com>:\nalt'), 'Passt.')
   assert.equal(s.stripQuoted('a\n> quoted\nb'), 'a\nb')
@@ -290,6 +292,13 @@ test('gmailReply: reply all to the newest message from someone else, never to me
   assert.deepEqual(own.cc, [])
   assert.doesNotMatch(Buffer.from(own.raw, 'base64url').toString('utf8'), /^Bcc:/m)
   assert.match(Buffer.from(s.gmailReply({ messages: [{ id: 'u', labelIds: ['INBOX'], payload: { headers: [h('From', 'a@example.com'), h('Subject', 'Grüße aus Köln')] } }] }, 'me@example.com', 'x').raw, 'base64url').toString('utf8'), /^Subject: =\?UTF-8\?B\?/m)
+})
+
+test('gmailReply: a nickname in escaped quotes is the same person, never a copy to me', () => {
+  const h = (name, value) => ({ name, value })
+  const th = { messages: [{ id: 'a', labelIds: ['INBOX'], payload: { headers: [h('From', 'Jane <jane@example.com>'), h('To', '"Maria \\"Mia\\" Lopez" <me@example.com>, team@example.com'), h('Subject', 'Hi')] } }] }
+  const r = s.gmailReply(th, 'me@example.com', 'ok')
+  assert.deepEqual([r.to, r.cc], [['Jane <jane@example.com>'], ['team@example.com']])
 })
 
 test('gmailReply modes: Reply only to the sender, Forward with its block, typed Cc, a picked message', () => {

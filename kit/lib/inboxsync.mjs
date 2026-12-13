@@ -90,11 +90,12 @@ export function decodeWords(v) {
 
 const header = (p, name) => decodeWords(p?.headers?.find(h => h.name.toLowerCase() === name.toLowerCase())?.value ?? '')
 
-/** "Jane Weber <jane@example.com>" → { name: "Jane Weber", email: "jane@example.com" }. */
+/** "Jane Weber <jane@example.com>" → { name: "Jane Weber", email: "jane@example.com" }. Escaped quotes (a nickname) are
+ * part of the name. */
 export function parseAddress(v) {
   const s = String(v ?? '').trim()
-  const m = s.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/)
-  if (m) return { name: m[1].trim() || m[2].trim(), email: m[2].trim().toLowerCase() }
+  const m = s.match(/^\s*"?((?:\\["\\]|(?!\\["\\])[^"<])*?)"?\s*<([^>]+)>\s*$/)
+  if (m) return { name: m[1].replace(/\\(["\\])/g, '$1').trim() || m[2].trim(), email: m[2].trim().toLowerCase() }
   return { name: s, email: s.toLowerCase() }
 }
 

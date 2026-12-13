@@ -29,14 +29,15 @@ export function splitAddressList(value: string): string[] {
   return entries;
 }
 
-/** Splits an address header ("A <a@x>, \"Doe, Max\" <m@x>") into names and addresses; commas inside quotes kept. */
+/** Splits an address header ("A <a@x>, \"Doe, Max\" <m@x>") into names and addresses; commas inside quotes kept, escaped
+ *  quotes (a nickname) read as part of the name. */
 export function parseAddrs(v: string | undefined): Addr[] {
   const out: Addr[] = [];
   for (const entry of splitAddressList(String(v ?? ""))) {
     const s = entry.trim();
     if (!s) continue;
-    const m = s.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
-    if (m) out.push({ name: m[1].trim(), email: m[2].trim() });
+    const m = s.match(/^\s*"?((?:\\["\\]|(?!\\["\\])[^"<])*?)"?\s*<([^>]+)>\s*$/);
+    if (m) out.push({ name: m[1].replace(/\\(["\\])/g, "$1").trim(), email: m[2].trim() });
     else out.push({ name: "", email: s.replace(/^"|"$/g, "") });
   }
   return out.filter((a) => a.email || a.name);
